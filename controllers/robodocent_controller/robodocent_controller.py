@@ -64,7 +64,7 @@ EXHIBIT_INFO = {
 
 # Control Parameters
 MAX_SPEED = 6.28
-BASE_SPEED = 3.0
+BASE_SPEED = 4.0
 TURN_GAIN = 2.5               # Jitna zyada, utna fast visitor ki taraf mudega
 OBSTACLE_THRESHOLD = 80.0
 VISION_INTERVAL = 5           # Fast tracking ke liye 10 se 5 kar diya
@@ -75,6 +75,8 @@ EXHIBIT_CONF = 0.60
 PRESENT_STEPS = 250          # Pause duration (~3s) when presenting an exhibit
 TOTAL_EXHIBITS = 4
 visitor_memory = 0
+EXHIBIT_NEAR_IR = 72.0        # Front IR value jab robot painting ke paas ho (80 se pehle trigger hoga)
+NEAR_VISITOR_AREA = 3000      # Human bhi paas hona chahiye (console dekh kar tune kar sakte ho)
 
 
 # State Variables
@@ -88,6 +90,8 @@ visited_exhibits = set()
 
 print("RoboDocent ready! Following visitor...")
 
+speech_lock = threading.Lock()
+
 def get_camera_frame():
     """Convert Webots BGRA camera buffer into a 3-channel BGR OpenCV image."""
     raw = camera.getImage()
@@ -98,10 +102,11 @@ def get_camera_frame():
 
 def speak(text):
     def _run():
-        engine = pyttsx3.init()
-        engine.setProperty('rate', 165)
-        engine.say(text)
-        engine.runAndWait()
+        with speech_lock:
+            engine = pyttsx3.init()
+            engine.setProperty('rate', 165)
+            engine.say(text)
+            engine.runAndWait()
     threading.Thread(target=_run, daemon=True).start()
     
 def check_visitor(frame):
@@ -196,12 +201,26 @@ while robot.step(timestep) != -1:
             elif visitor_memory > 0:
                 visitor_memory -= 1
 
-            # Module 3: Exhibit Recognition (runs if visitor is here OR was just seen)
+            # Module 3: Exhibit Recognition (only when the robot and visitor are near)
             if visitor_found or visitor_memory > 0:
-                label, conf = recognize_exhibit(frame)
-                print(f"[Debug] Exhibit guess: {label} ({conf*100:.1f}%) | Visitor: {visitor_found}")
+                front_ir = max(ps[0].getValue(), ps[7].getValue())
+                robot_near_painting = front_ir >= EXHIBIT_NEAR_IR
+                human_near = visitor_area >= NEAR_VISITOR_AREA
 
-                if label != "background" and conf >= EXHIBIT_CONF and label not in visited_exhibits:
+                label, conf = recognize_exhibit(frame)
+                print(
+                    # f"[Debug] {label} ({conf*100:.0f}%) | "
+                    # f"IR0={front_ir_left:.0f} IR7={front_ir_right:.0f} | "
+                    # f"VisArea={visitor_area:.0f}"
+                )
+
+                if (
+                    label != "background"
+                    and conf >= EXHIBIT_CONF
+                    and label not in visited_exhibits
+                    and robot_near_painting
+                    and human_near
+                ):
                     speech = EXHIBIT_INFO.get(label, "Here is one of our featured gallery exhibits!")
                     print("\n------------------------------------------")
                     print(f"[RoboDocent] Hello there! Let me tell you about {label.replace('_', ' ').title()}:")
@@ -214,8 +233,6 @@ while robot.step(timestep) != -1:
                     left_motor.setVelocity(0.0)
                     right_motor.setVelocity(0.0)
                     continue
-            else:
-                print("[Tracker] Visitor not found -> Searching...")
 
     # --- MODULE 1: OBSTACLE AVOIDANCE (High Priority) ---
     ps_values = [sensor.getValue() for sensor in ps]
@@ -243,8 +260,8 @@ while robot.step(timestep) != -1:
             right_speed = max(-MAX_SPEED, min(MAX_SPEED, BASE_SPEED - turn))
     else:
         # Visitor nahi dikh raha -> dheere ghoom kar search karo
-        left_speed = 1.5
-        right_speed = -1.5
+        left_speed = 2.0
+        right_speed = -2.0
 
     left_motor.setVelocity(left_speed)
     right_motor.setVelocity(right_speed)
