@@ -185,37 +185,37 @@ while robot.step(timestep) != -1:
         continue
 
     # --- VISION PIPELINE (MODULES 2 & 3) ---
-     if step_count % VISION_INTERVAL == 0:
+    if step_count % VISION_INTERVAL == 0:
         frame = get_camera_frame()
         if frame is not None:
-             # Module 2: Visitor Tracking
-             visitor_found, visitor_area, visitor_cx = check_visitor(frame)
+            # Module 2: Visitor Tracking
+            visitor_found, visitor_area, visitor_cx = check_visitor(frame)
 
-             if visitor_found:
-                 visitor_memory = 15   # Reset memory (~15 vision checks)
-             elif visitor_memory > 0:
-                 visitor_memory -= 1
+            if visitor_found:
+                visitor_memory = 15   # Reset memory (~15 vision checks)
+            elif visitor_memory > 0:
+                visitor_memory -= 1
 
-             # Module 3: Exhibit Recognition (runs if visitor is here OR was just seen)
-             if visitor_found or visitor_memory > 0:
-                 label, conf = recognize_exhibit(frame)
-                 print(f"[Debug] Exhibit guess: {label} ({conf*100:.1f}%) | Visitor: {visitor_found}")
+            # Module 3: Exhibit Recognition (runs if visitor is here OR was just seen)
+            if visitor_found or visitor_memory > 0:
+                label, conf = recognize_exhibit(frame)
+                print(f"[Debug] Exhibit guess: {label} ({conf*100:.1f}%) | Visitor: {visitor_found}")
 
-                 if label != "background" and conf >= EXHIBIT_CONF and label not in visited_exhibits:
-                     speech = EXHIBIT_INFO.get(label, "Here is one of our featured gallery exhibits!")
-                     print("\n------------------------------------------")
-                     print(f"[RoboDocent] Hello there! Let me tell you about {label.replace('_', ' ').title()}:")
-                     print(f"[RoboDocent] \"{speech}\"")
-                     print("------------------------------------------\n")
-                     speak(speech)
+                if label != "background" and conf >= EXHIBIT_CONF and label not in visited_exhibits:
+                    speech = EXHIBIT_INFO.get(label, "Here is one of our featured gallery exhibits!")
+                    print("\n------------------------------------------")
+                    print(f"[RoboDocent] Hello there! Let me tell you about {label.replace('_', ' ').title()}:")
+                    print(f"[RoboDocent] \"{speech}\"")
+                    print("------------------------------------------\n")
+                    speak(speech)
 
-                     visited_exhibits.add(label)
-                     present_timer = PRESENT_STEPS
-                     left_motor.setVelocity(0.0)
-                     right_motor.setVelocity(0.0)
-                     continue
-             else:
-                 print("[Tracker] Visitor not found -> Searching...")
+                    visited_exhibits.add(label)
+                    present_timer = PRESENT_STEPS
+                    left_motor.setVelocity(0.0)
+                    right_motor.setVelocity(0.0)
+                    continue
+            else:
+                print("[Tracker] Visitor not found -> Searching...")
 
     # --- MODULE 1: OBSTACLE AVOIDANCE (High Priority) ---
     ps_values = [sensor.getValue() for sensor in ps]
