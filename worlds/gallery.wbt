@@ -1,0 +1,155 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/RectangleArena.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/apartment_structure/protos/Wall.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/factory/containers/protos/WoodenBox.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/robots/gctronic/e-puck/protos/E-puck.proto"
+
+WorldInfo {
+}
+Viewpoint {
+  orientation -0.3851003658318172 -0.4506334199892061 0.8053739684302146 4.653132694069044
+  position -0.6611275915493845 2.0760974724203485 2.748637607300679
+}
+TexturedBackground {
+}
+TexturedBackgroundLight {
+}
+RectangleArena {
+  floorSize 3 2
+  wallHeight 0.3
+}
+Wall {
+  translation 0 0.65 0
+  size 0.05 0.7 0.3
+}
+Wall {
+  translation 0 -0.65 0
+  name "wall(1)"
+  size 0.05 0.7 0.3
+}
+WoodenBox {
+  translation -0.76017 0.00784297 0.075
+  size 0.25 0.1 0.15
+}
+WoodenBox {
+  translation 0.735617 0.00147082 0.075
+  name "wooden box(1)"
+  size 0.25 0.1 0.15
+}
+Solid {
+  translation -0.75 0.98 0.125
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColorMap ImageTexture {
+          url [
+            "textures/exhibit1.jpg"
+          ]
+        }
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.5 0.02 0.25
+      }
+    }
+  ]
+  name "Exhibit_1"
+}
+Solid {
+  translation 0.75 0.98 0.125
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColorMap ImageTexture {
+          url [
+            "textures/exhibit2.jpg"
+          ]
+        }
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.5 0.02 0.25
+      }
+    }
+  ]
+  name "Exhibit_2"
+}
+Solid {
+  translation 0.75 -0.98 0.125
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColorMap ImageTexture {
+          url [
+            "textures/exhibit3.jpg"
+          ]
+        }
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.5 0.02 0.25
+      }
+    }
+  ]
+  name "Exhibit_3"
+}
+Solid {
+  translation -0.75 -0.98 0.125
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColorMap ImageTexture {
+          url [
+            "textures/exhibit4.jpg"
+          ]
+        }
+        roughness 1
+        metalness 0
+      }
+      geometry Box {
+        size 0.5 0.02 0.25
+      }
+    }
+  ]
+  name "Exhibit_4"
+}
+E-puck {
+  hidden position_0_0 1831.039602339067
+  hidden position_0_1 1698.5591130441346
+  hidden linearVelocity_0 -4.2394491763460534e-05 -0.00011629313638972266 4.133040491183998e-08
+  hidden angularVelocity_0 0.007752808249850685 -0.0028262748411835206 -7.366852836088852e-12
+  hidden rotation_1 0 -1 0 3.6505073573722915
+  hidden linearVelocity_1 -5.652559857258029e-05 -0.00015505644414022545 -6.583178786141104e-13
+  hidden angularVelocity_1 0.007752808261689251 -0.0028262748446760614 -2.5073230121197364e-10
+  hidden rotation_2 0 1 0 2.0990801056462707
+  hidden linearVelocity_2 -5.6525598876149895e-05 -0.00015505644497048156 -1.370636929061776e-12
+  hidden angularVelocity_2 0.007752808261642247 -0.0028262748450194387 2.3600033233659615e-10
+  translation -0.9960537125608224 0.5047949139860081 -6.395104186326071e-05
+  rotation 0.000548264483544518 -0.000783430960955643 0.9999995428208882 1.2212203522885376
+  controller "robodocent_controller"
+  camera_width 320
+  camera_height 224
+}
+Solid {
+  translation -0.897622 0.756623 -4.29655e-14
+  children [
+    Transform {
+      rotation 1 0 0 1.57
+      scale 0.0015 0.0015 0.0015
+      children [
+        CadShape {
+          url [
+            "textures/Human.obj"
+          ]
+        }
+      ]
+    }
+  ]
+  name "Visitor"
+}
